@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Play Solitaire</title>
+    <style>
+        :root {
+            --card-width: 92px;
+            --card-height: 128px;
+            --green: #176b3a;
+            --green-dark: #0f4c2a;
+            --gold: #f1c40f;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Trebuchet MS", Arial, Helvetica, sans-serif;
+            color: white;
+            background:
+                radial-gradient(circle at 50% -10%, rgba(89, 190, 132, .45), transparent 36%),
+                radial-gradient(circle at 50% 45%, #268b53 0, var(--green) 48%, #092d1b 100%);
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.055' stroke-width='2'%3E%3Ctext x='18' y='44' font-family='Georgia,serif' font-size='32'%3E%E2%99%A0%3C/text%3E%3Ctext x='112' y='92' font-family='Georgia,serif' font-size='32'%3E%E2%99%A5%3C/text%3E%3Ctext x='28' y='144' font-family='Georgia,serif' font-size='32'%3E%E2%99%A3%3C/text%3E%3Ctext x='122' y='164' font-family='Georgia,serif' font-size='32'%3E%E2%99%A6%3C/text%3E%3C/g%3E%3C/svg%3E"),
+                linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+            background-size: 180px 180px, 26px 26px, 26px 26px;
+            mask-image: radial-gradient(circle, black 15%, transparent 75%);
+        }
+
+        .game {
+            width: min(760px, calc(100vw - 24px));
+            margin: 0 auto;
+            padding: 16px 0 28px;
+            position: relative;
+        }
+
+        .game::before,
+        .game::after {
+            content: "";
+            position: fixed;
+            width: 210px;
+            height: 210px;
+            border: 1px solid rgba(255, 215, 90, .12);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .game::before {
+            left: -125px;
+            bottom: -95px;
+            box-shadow: 0 0 0 18px rgba(255, 215, 90, .025), 0 0 0 38px rgba(255, 215, 90, .018);
+        }
+
+        .game::after {
+            right: -125px;
+            top: -95px;
+            box-shadow: 0 0 0 18px rgba(255, 215, 90, .025), 0 0 0 38px rgba(255, 215, 90, .018);
+        }
+
+        .toolbar {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 76px;
+            margin-bottom: 8px;
+        }
+
+        .brand {
+            text-align: center;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+            font-size: clamp(76px, 14vw, 112px);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: 3px;
+            text-shadow: 0 4px 18px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.18);
+        }
+
+        .brand p {
+            margin: 7px 0 0;
+            color: rgba(255,255,255,.68);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .brand p::before,
+        .brand p::after {
+            content: "◆";
+            margin: 0 12px;
+            color: #ffd95a;
+            font-size: 8px;
+            vertical-align: 2px;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .rules-link {
+            position: fixed;
+            right: 18px;
+            top: 50%;
+            z-index: 30;
+            transform: translateY(-50%) rotate(90deg) translateX(50%);
+            transform-origin: right center;
+            border: 1px solid rgba(255,255,255,.28);
+            border-radius: 999px 999px 0 0;
+            padding: 22px 38px;
+            color: white;
+            background: rgba(5,38,21,.82);
+            box-shadow: 0 6px 18px rgba(0,0,0,.22);
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-decoration: none;
+            text-transform: uppercase;
+            transition: background .15s ease, transform .15s ease;
+        }
+
+        .rules-link:hover {
+            background: #0b4d2a;
+            transform: translateY(-50%) rotate(90deg) translateX(50%) translateX(-3px);
+        }
+
+        button {
+            border: 1px solid rgba(255,255,255,.26);
+            border-radius: 999px;
+            padding: 9px 13px;
+            color: white;
+            background: rgba(5,38,21,.58);
+            box-shadow: 0 5px 16px rgba(0,0,0,.14);
+            cursor: pointer;
+            transition: transform .15s ease, background .15s ease;
+        }
+
+        button:hover {
+            background: rgba(5,38,21,.82);
+            transform: translateY(-2px);
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            margin: 52px 0 40px;
+        }
+
+        .stat {
+            min-width: 78px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 9px;
+            padding: 6px 10px;
+            text-align: center;
+            background: rgba(4,42,23,.28);
+            box-shadow: inset 0 1px rgba(255,255,255,.05);
+        }
+
+        .stat span {
+            display: block;
+            color: rgba(255,255,255,.58);
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .stat strong {
+            display: block;
+            margin-top: 2px;
+            font-size: 15px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat.progress-stat {
+            min-width: 116px;
+            background: linear-gradient(90deg, rgba(255,217,90,.12), rgba(4,42,23,.28));
+        }
+
+        .progress-track {
+            width: 96px;
+            height: 5px;
+            margin: 5px auto 1px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: rgba(255,255,255,.12);
+        }
+
+        .progress-fill {
+            width: 0;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #f1c40f, #fff1a4);
+            box-shadow: 0 0 8px rgba(241,196,15,.7);
+            transition: width .35s ease;
+        }
+
+        .top-row,
+        .tableau {
+            display: grid;
+            grid-template-columns: repeat(7, var(--card-width));
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .top-row { margin-bottom: 30px; }
+
+        .pile {
+            position: relative;
+            width: var(--card-width);
+            height: var(--card-height);
+        }
+
+        .foundation-area {
+            grid-column: 4 / span 4;
+            display: grid;
+            grid-template-columns: repeat(4, var(--card-width));
+            gap: 12px;
+        }
+
+        .card-slot,
+        .card {
+            width: var(--card-width);
+            height: var(--card-height);
+            border-radius: 8px;
+        }
+
+        .card-slot {
+            position: absolute;
+            inset: 0;
+            border: 2px solid rgba(255,255,255,.24);
+            background: rgba(0,0,0,.09);
+            box-shadow: inset 0 2px 12px rgba(0,0,0,.12);
+        }
+
+        .card-slot::after {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            color: rgba(255,255,255,.32);
+            font-size: 32px;
+        }
+
+        .foundation-slot[data-suit="0"]::after { content: "♠"; }
+        .foundation-slot[data-suit="1"]::after { content: "♥"; }
+        .foundation-slot[data-suit="2"]::after { content: "♣"; }
+        .foundation-slot[data-suit="3"]::after { content: "♦"; }
+
+        .card {
+            position: absolute;
+            inset: 0;
+            border: 1px solid #c8c8c8;
+            background: linear-gradient(145deg, #fff 0%, #f5f1e8 100%);
+            color: #111;
+            user-select: none;
+            cursor: pointer;
+            box-shadow: 0 3px 7px rgba(0,0,0,.32), inset 0 0 0 3px rgba(255,255,255,.55);
+            transition: transform .12s ease, box-shadow .12s ease;
+        }
+
+        .card:not(.face-down):hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px rgba(0,0,0,.34), inset 0 0 0 3px rgba(255,255,255,.55);
+        }
+
+        .card.face-down {
+            border: 5px solid #f5f5f5;
+            background:
+                radial-gradient(circle at center, rgba(255,255,255,.12) 0 3px, transparent 4px),
+                repeating-linear-gradient(45deg, #315b9a 0, #315b9a 6px, #254977 6px, #254977 12px);
+            background-size: 14px 14px, auto;
+            cursor: default;
+        }
+
+        .card.red { color: #c62828; }
+
+        .card.selected {
+            outline: 4px solid #ffd95a;
+            outline-offset: 2px;
+            box-shadow: 0 10px 22px rgba(0,0,0,.38), 0 0 18px rgba(255,217,90,.55);
+        }
+
+        .rank {
+            position: absolute;
+            left: 7px;
+            top: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .card-suit {
+            position: absolute;
+            right: 7px;
+            bottom: 4px;
+            font-size: 27px;
+            line-height: 1;
+        }
+
+        .center-suit {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            font-size: 44px;
+        }
+
+        .stock-count {
+            position: absolute;
+            right: 6px;
+            bottom: 5px;
+            z-index: 2;
+            min-width: 24px;
+            border-radius: 10px;
+            padding: 2px 5px;
+            text-align: center;
+            color: white;
+            background: rgba(0,0,0,.55);
+            font-size: 12px;
+        }
+
+        .tableau-column {
+            position: relative;
+            width: var(--card-width);
+            min-height: 390px;
+        }
+
+        .tableau-column .card {
+            transition: transform .08s ease;
+        }
+
+        .tableau-column.drop-target {
+            border-radius: 8px;
+            background: rgba(255,255,255,.08);
+        }
+
+        .message {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            z-index: 20;
+            transform: translate(-50%, -50%);
+            display: none;
+            min-width: 300px;
+            border: 1px solid rgba(241,196,15,.45);
+            border-radius: 18px;
+            padding: 30px;
+            text-align: center;
+            color: #182018;
+            background: linear-gradient(145deg, #fff 0%, #fff5cf 100%);
+            box-shadow: 0 12px 40px rgba(0,0,0,.45), 0 0 60px rgba(241,196,15,.25);
+        }
+
+        .message.show { display: block; }
+        .message h2 { margin: 0 0 12px; }
+
+        .confetti {
+            position: fixed;
+            top: -20px;
+            z-index: 19;
+            width: 9px;
+            height: 14px;
+            border-radius: 2px;
+            pointer-events: none;
+            animation: fall 3s linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(110vh) rotate(720deg);
+                opacity: .15;
+            }
+        }
+
+        @media (max-width: 760px) {
+            :root {
+                --card-width: calc((100vw - 96px) / 7);
+                --card-height: calc(var(--card-width) * 1.39);
+            }
+
+            .toolbar {
+                min-height: 68px;
+                padding: 0 80px;
+            }
+
+            .toolbar-actions {
+                gap: 5px;
+            }
+
+            .toolbar-actions button {
+                padding: 8px 9px;
+                font-size: 12px;
+            }
+
+            .brand p { letter-spacing: 2px; }
+
+            .rules-link {
+                right: 8px;
+                bottom: 8px;
+                top: auto;
+                transform: none;
+                border-radius: 999px;
+            }
+
+            .rules-link:hover {
+                transform: translateY(-2px);
+            }
+
+            .top-row,
+            .tableau,
+            .foundation-area {
+                gap: 6px;
+            }
+
+            .top-row { grid-template-columns: repeat(7, var(--card-width)); }
+            .foundation-area { grid-column: 3 / span 5; grid-template-columns: repeat(4, var(--card-width)); }
+            .rank { font-size: 14px; }
+            .card-suit { font-size: 20px; }
+            .center-suit { font-size: 30px; }
+        }
+    </style>
+</head>
+<body>
+    <a class="rules-link"
+       href="https://bicyclecards.com/how-to-play/solitaire"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="Learn the rules of Solitaire in a new tab">
+        Solitaire Rules
+    </a>
+
+    <main class="game">
+        <div class="toolbar">
+            <div class="brand">
+                <h1>Solitaire</h1>
+                <p>The Green Table</p>
+            </div>
+        </div>
+
+        <div class="game-stats" aria-label="Game statistics">
+            <div class="stat"><span>Moves</span><strong id="moveCount">0</strong></div>
+            <div class="stat"><span>Time</span><strong id="timeCount">0:00</strong></div>
+            <div class="stat progress-stat">
+                <span>Foundation</span>
+                <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            </div>
+            <div class="toolbar-actions">
+                <button id="undoButton" type="button">Undo</button>
+                <button id="newButton" type="button">New Game</button>
+            </div>
+        </div>
+
+        <div class="top-row">
+            <div class="pile" id="stock" aria-label="Stock"></div>
+            <div class="pile" id="waste" aria-label="Waste"></div>
+            <div></div>
+            <div class="foundation-area" id="foundations"></div>
+        </div>
+
+        <div class="tableau" id="tableau"></div>
+
+        <div class="message" id="winMessage">
+            <h2>You won!</h2>
+            <button id="playAgainButton" type="button">Play Again</button>
+        </div>
+    </main>
+
+    <script>
+        const SUITS = [
+            { symbol: "♠", name: "spades", red: false },
+            { symbol: "♥", name: "hearts", red: true },
+            { symbol: "♣", name: "clubs", red: false },
+            { symbol: "♦", name: "diamonds", red: true }
+        ];
+
+        const state = {
+            stock: [],
+            waste: [],
+            foundations: [[], [], [], []],
+            tableau: [[], [], [], [], [], [], []],
+            history: [],
+            selected: null,
+            moves: 0,
+            elapsed: 0
+        };
+
+        const stockElement = document.getElementById("stock");
+        const wasteElement = document.getElementById("waste");
+        const foundationsElement = document.getElementById("foundations");
+        const tableauElement = document.getElementById("tableau");
+        const winMessage = document.getElementById("winMessage");
+        const moveCount = document.getElementById("moveCount");
+        const timeCount = document.getElementById("timeCount");
+        const progressFill = document.getElementById("progressFill");
+        let timerId = null;
+
+        function rankLabel(rank) {
+            return rank === 1 ? "A" : rank === 11 ? "J" : rank === 12 ? "Q" : rank === 13 ? "K" : String(rank);
+        }
+
+        function createDeck() {
+            const deck = [];
+            SUITS.forEach((suit, suitIndex) => {
+                for (let rank = 1; rank <= 13; rank++) {
+                    deck.push({ suit: suitIndex, rank, faceUp: false });
+                }
+            });
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+            return deck;
+        }
+
+        function snapshot() {
+            return JSON.stringify({
+                stock: state.stock,
+                waste: state.waste,
+                foundations: state.foundations,
+                tableau: state.tableau,
+                moves: state.moves,
+                elapsed: state.elapsed
+            });
+        }
+
+        function restore(saved) {
+            const data = JSON.parse(saved);
+            state.stock = data.stock;
+            state.waste = data.waste;
+            state.foundations = data.foundations;
+            state.tableau = data.tableau;
+            state.moves = data.moves || 0;
+            state.elapsed = data.elapsed || 0;
+            state.selected = null;
+            updateStats();
+        }
+
+        function saveHistory() {
+            state.history.push(snapshot());
+            if (state.history.length > 100) state.history.shift();
+            state.moves++;
+            updateStats();
+        }
+
+        function newGame() {
+            const deck = createDeck();
+            state.stock = deck;
+            state.waste = [];
+            state.foundations = [[], [], [], []];
+            state.tableau = [[], [], [], [], [], [], []];
+            state.history = [];
+            state.selected = null;
+            state.moves = 0;
+            state.elapsed = 0;
+            winMessage.classList.remove("show");
+            winMessage.dataset.celebrated = "false";
+            updateStats();
+
+            if (timerId) clearInterval(timerId);
+            timerId = setInterval(() => {
+                if (!winMessage.classList.contains("show")) {
+                    state.elapsed++;
+                    updateStats();
+                }
+            }, 1000);
+
+            for (let column = 0; column < 7; column++) {
+                for (let row = 0; row <= column; row++) {
+                    const card = state.stock.pop();
+                    card.faceUp = row === column;
+                    state.tableau[column].push(card);
+                }
+            }
+            render();
+        }
+
+        function cardElement(card, source, cardIndex) {
+            const element = document.createElement("div");
+            element.className = "card";
+            element.draggable = Boolean(card.faceUp);
+
+            if (!card.faceUp) {
+                element.classList.add("face-down");
+                element.dataset.source = source;
+                return element;
+            }
+
+            if (SUITS[card.suit].red) element.classList.add("red");
+            element.innerHTML =
+                `<span class="rank">${rankLabel(card.rank)}<br>${SUITS[card.suit].symbol}</span>` +
+                `<span class="center-suit">${SUITS[card.suit].symbol}</span>` +
+                `<span class="card-suit">${SUITS[card.suit].symbol}</span>`;
+            element.dataset.source = source;
+            element.dataset.cardIndex = cardIndex;
+            element.dataset.suit = card.suit;
+            element.dataset.rank = card.rank;
+
+            if (state.selected &&
+                state.selected.source === source &&
+                state.selected.cardIndex === cardIndex) {
+                element.classList.add("selected");
+            }
+
+            element.addEventListener("click", event => {
+                event.stopPropagation();
+                handleCardClick(source, cardIndex);
+            });
+
+            element.addEventListener("dblclick", event => {
+                event.stopPropagation();
+                if (source === "waste" || source === "tableau") {
+                    tryAutoFoundation(source, cardIndex);
+                }
+            });
+
+            element.addEventListener("dragstart", event => {
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", JSON.stringify({
+                    source,
+                    cardIndex
+                }));
+            });
+            return element;
+        }
+
+        function render() {
+            stockElement.innerHTML = '<div class="card-slot"></div>';
+            wasteElement.innerHTML = "";
+            if (state.stock.length) {
+                const top = state.stock[state.stock.length - 1];
+                top.faceUp = false;
+                const card = cardElement(top, "stock", state.stock.length - 1);
+                stockElement.appendChild(card);
+                const count = document.createElement("span");
+                count.className = "stock-count";
+                count.textContent = state.stock.length;
+                stockElement.appendChild(count);
+            }
+
+            stockElement.onclick = drawCard;
+
+            if (state.waste.length) {
+                const card = state.waste[state.waste.length - 1];
+                wasteElement.appendChild(cardElement(card, "waste", state.waste.length - 1));
+            }
+
+            foundationsElement.innerHTML = "";
+            for (let suit = 0; suit < 4; suit++) {
+                const pile = document.createElement("div");
+                pile.className = "pile";
+                pile.dataset.foundation = suit;
+                pile.innerHTML = '<div class="card-slot foundation-slot" data-suit="' + suit + '"></div>';
+
+                if (state.foundations[suit].length) {
+                    const cardIndex = state.foundations[suit].length - 1;
+                    pile.appendChild(cardElement(state.foundations[suit][cardIndex], "foundation-" + suit, cardIndex));
+                }
+                pile.addEventListener("click", event => {
+                    event.stopPropagation();
+                    handleFoundationClick(suit);
+                });
+                pile.addEventListener("dragover", event => {
+                    event.preventDefault();
+                });
+                pile.addEventListener("drop", event => {
+                    event.preventDefault();
+                    const move = JSON.parse(event.dataTransfer.getData("text/plain"));
+                    moveCards(move.source, move.cardIndex, "foundation-" + suit);
+                });
+                foundationsElement.appendChild(pile);
+            }
+
+            tableauElement.innerHTML = "";
+            state.tableau.forEach((pile, column) => {
+                const columnElement = document.createElement("div");
+                columnElement.className = "tableau-column";
+                columnElement.dataset.column = column;
+
+                if (!pile.length) {
+                    const slot = document.createElement("div");
+                    slot.className = "card-slot";
+                    columnElement.appendChild(slot);
+                }
+
+                pile.forEach((card, cardIndex) => {
+                    const element = cardElement(card, "tableau-" + column, cardIndex);
+                    element.style.top = (cardIndex * 26) + "px";
+                    element.style.zIndex = cardIndex + 1;
+                    columnElement.appendChild(element);
+                });
+
+                columnElement.addEventListener("click", event => {
+                    if (event.target === columnElement || event.target.classList.contains("card-slot")) {
+                        handleTableauClick(column);
+                    }
+                });
+
+                columnElement.addEventListener("dragover", event => {
+                    event.preventDefault();
+                    columnElement.classList.add("drop-target");
+                });
+                columnElement.addEventListener("dragleave", () => {
+                    columnElement.classList.remove("drop-target");
+                });
+                columnElement.addEventListener("drop", event => {
+                    event.preventEvent?.();
+                    event.preventDefault();
+                    columnElement.classList.remove("drop-target");
+                    const move = JSON.parse(event.dataTransfer.getData("text/plain"));
+                    moveCards(move.source, move.cardIndex, "tableau-" + column);
+                });
+
+                tableauElement.appendChild(columnElement);
+            });
+
+            [foundationsElement, wasteElement].forEach(zone => {
+                zone.ondragover = event => event.preventDefault();
+            });
+
+            updateStats();
+            checkWin();
+        }
+
+        function drawCard() {
+            if (state.stock.length) {
+                saveHistory();
+                const card = state.stock.pop();
+                card.faceUp = true;
+                state.waste.push(card);
+            } else if (state.waste.length) {
+                saveHistory();
+                while (state.waste.length) {
+                    const card = state.waste.pop();
+                    card.faceUp = false;
+                    state.stock.push(card);
+                }
+            }
+            state.selected = null;
+            render();
+        }
+
+        function handleCardClick(source, cardIndex) {
+            if (source.startsWith("tableau-")) {
+                const column = Number(source.split("-")[1]);
+                if (!state.tableau[column][cardIndex].faceUp) return;
+            }
+
+            if (!state.selected) {
+                state.selected = { source, cardIndex };
+            } else if (state.selected.source === source && state.selected.cardIndex === cardIndex) {
+                state.selected = null;
+            } else {
+                const target = source.startsWith("tableau-")
+                    ? source
+                    : source.startsWith("foundation-")
+                        ? source
+                        : null;
+                if (target) moveCards(state.selected.source, state.selected.cardIndex, target);
+                else state.selected = { source, cardIndex };
+            }
+            render();
+        }
+
+        function handleTableauClick(column) {
+            if (state.selected) moveCards(state.selected.source, state.selected.cardIndex, "tableau-" + column);
+            else state.selected = null;
+            render();
+        }
+
+        function handleFoundationClick(suit) {
+            if (state.selected) moveCards(state.selected.source, state.selected.cardIndex, "foundation-" + suit);
+            render();
+        }
+
+        function tryAutoFoundation(source, cardIndex) {
+            let card;
+            if (source === "waste") card = state.waste[cardIndex];
+            else if (source.startsWith("tableau-")) {
+                const column = Number(source.split("-")[1]);
+                card = state.tableau[column][cardIndex];
+            }
+            if (!card) return;
+
+            const foundation = state.foundations[card.suit];
+            const nextRank = foundation.length ? foundation[foundation.length - 1].rank + 1 : 1;
+            if (card.rank === nextRank) moveCards(source, cardIndex, "foundation-" + card.suit);
+        }
+
+        function getCards(source, cardIndex) {
+            if (source === "waste") {
+                return cardIndex === state.waste.length - 1 ? [state.waste.pop()] : null;
+            }
+            if (source.startsWith("foundation-")) {
+                const suit = Number(source.split("-")[1]);
+                if (cardIndex !== state.foundations[suit].length - 1) return null;
+                return [state.foundations[suit].pop()];
+            }
+            if (source.startsWith("tableau-")) {
+                const column = Number(source.split("-")[1]);
+                const pile = state.tableau[column];
+                if (cardIndex < 0 || cardIndex >= pile.length || !pile[cardIndex].faceUp) return null;
+                return pile.splice(cardIndex);
+            }
+            return null;
+        }
+
+        function moveCards(source, cardIndex, target) {
+            if (!source || typeof cardIndex !== "number") return;
+            const moving = getCardsPreview(source, cardIndex);
+            if (!moving) return;
+
+            let valid = false;
+            if (target.startsWith("tableau-")) {
+                const column = Number(target.split("-")[1]);
+                const pile = state.tableau[column];
+                if (!pile.length) valid = moving[0].rank === 13;
+                else {
+                    const top = pile[pile.length - 1];
+                    valid = top.faceUp &&
+                        top.rank === moving[0].rank + 1 &&
+                        SUITS[top.suit].red !== SUITS[moving[0].suit].red;
+                }
+            } else if (target.startsWith("foundation-")) {
+                if (moving.length !== 1) return;
+                const suit = Number(target.split("-")[1]);
+                if (moving[0].suit !== suit) return;
+                const pile = state.foundations[suit];
+                valid = pile.length
+                    ? moving[0].rank === pile[pile.length - 1].rank + 1
+                    : moving[0].rank === 1;
+            }
+
+            if (!valid) {
+                state.selected = null;
+                return;
+            }
+
+            saveHistory();
+            const cards = getCards(source, cardIndex);
+            if (!cards) return;
+
+            if (target.startsWith("tableau-")) {
+                const column = Number(target.split("-")[1]);
+                state.tableau[column].push(...cards);
+                state.tableau.forEach(pile => {
+                    if (pile.length) pile[pile.length - 1].faceUp = true;
+                });
+            } else {
+                const suit = Number(target.split("-")[1]);
+                state.foundations[suit].push(...cards);
+            }
+            state.selected = null;
+            render();
+        }
+
+        function getCardsPreview(source, cardIndex) {
+            if (source === "waste") {
+                return cardIndex === state.waste.length - 1 ? [state.waste[state.waste.length - 1]] : null;
+            }
+            if (source.startsWith("foundation-")) {
+                const suit = Number(source.split("-")[1]);
+                return cardIndex === state.foundations[suit].length - 1
+                    ? [state.foundations[suit][cardIndex]]
+                    : null;
+            }
+            if (source.startsWith("tableau-")) {
+                const column = Number(source.split("-")[1]);
+                const pile = state.tableau[column];
+                if (!pile[cardIndex] || !pile[cardIndex].faceUp) return null;
+                return pile.slice(cardIndex);
+            }
+            return null;
+        }
+
+        function checkWin() {
+            const won = state.foundations.every(pile => pile.length === 13);
+            if (won) {
+                winMessage.classList.add("show");
+                if (winMessage.dataset.celebrated !== "true") {
+                    winMessage.dataset.celebrated = "true";
+                    celebrate();
+                }
+            }
+        }
+
+        function celebrate() {
+            const colors = ["#ffd95a", "#ffffff", "#f1c40f", "#55d18b", "#e74c3c"];
+            for (let i = 0; i < 70; i++) {
+                const piece = document.createElement("div");
+                piece.className = "confetti";
+                piece.style.left = (Math.random() * 100) + "vw";
+                piece.style.background = colors[i % colors.length];
+                piece.style.animationDelay = (Math.random() * 1.2) + "s";
+                piece.style.animationDuration = (2.2 + Math.random() * 1.8) + "s";
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 4200);
+            }
+        }
+
+        function updateStats() {
+            moveCount.textContent = state.moves;
+            const minutes = Math.floor(state.elapsed / 60);
+            const seconds = String(state.elapsed % 60).padStart(2, "0");
+            timeCount.textContent = minutes + ":" + seconds;
+
+            const foundationCards = state.foundations.reduce((total, pile) => total + pile.length, 0);
+            progressFill.style.width = ((foundationCards / 52) * 100) + "%";
+        }
+
+        document.getElementById("undoButton").addEventListener("click", () => {
+            if (!state.history.length) return;
+            restore(state.history.pop());
+            render();
+        });
+        document.getElementById("newButton").addEventListener("click", newGame);
+        document.getElementById("playAgainButton").addEventListener("click", newGame);
+
+        newGame();
+    </script>
+</body>
+</html>

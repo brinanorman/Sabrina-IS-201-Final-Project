@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sabrina's Resume</title>
+    <style>
+        body {
+            min-height: 100vh;
+            margin: 0;
+            color: #4a2c1d;
+            background: #faf3e3;
+            font-family: Georgia, "Times New Roman", serif;
+        }
+
+            .resume {
+                width: min(900px, calc(100% - 40px));
+                margin: 48px auto;
+                border: 1px solid rgba(74, 44, 29, .16);
+                border-radius: 16px;
+                overflow: hidden;
+                background: #fffaf0;
+                box-shadow: 0 16px 40px rgba(74, 44, 29, .12);
+        }
+
+            .header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 30px;
+                padding: 38px 44px;
+                color: #fffaf0;
+                background: #4a2c1d;
+        }
+
+            .header h1 {
+                margin: 0 0 6px;
+                font-size: clamp(2.25rem, 6vw, 4.25rem);
+                line-height: 1;
+            }
+
+            .header p {
+                margin: 0;
+                font-family: "Trebuchet MS", Arial, sans-serif;
+                letter-spacing: 1px;
+            }
+
+            .content {
+                display: grid;
+                grid-template-columns: 1fr 1.7fr;
+                gap: 38px;
+                padding: 38px 44px 44px;
+            }
+
+            .sidebar,
+            .main-section {
+                min-width: 0;
+            }
+
+            h2 {
+                margin-top: 0;
+                padding-bottom: 7px;
+                border-bottom: 2px solid #b78556;
+            font-family: "Trebuchet MS", Arial, sans-serif;
+                font-size: 1.15rem;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+            }
+
+            p,
+            li {
+                line-height: 1.65;
+            }
+
+            ul {
+                margin: 0;
+                padding-left: 18px;
+            }
+
+            .blog-link {
+                display: inline-block;
+                margin-top: 18px;
+                border-radius: 999px;
+                padding: 12px 18px;
+                color: #fffaf0;
+                background: #4a2c1d;
+                font-family: "Trebuchet MS", Arial, sans-serif;
+                font-weight: bold;
+                text-decoration: none;
+        }
+
+            .blog-link:hover {
+                background: #765744;
+            }
+
+            .resume-links {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            @media (max-width: 650px) {
+                .header,
+                .content {
+                    display: block;
+                }
+
+                .header {
+                    padding: 32px 24px;
+                }
+
+                .content {
+                    padding: 30px 24px;
+                }
+
+                .main-section {
+                    margin-top: 28px;
+                }
+        }
+    </style>
+</head>
+<body>
+    <main class="resume">
+        <header class="header">
+            <div>
+                <h1>Sabrina Norman</h1>
+                <p>Student at Brigham Young University</p>
+            </div>
+        </header>
+
+        <div class="content">
+            <aside class="sidebar">
+                <section>
+                    <h2>About Me</h2>
+                    <p>Motivated and independent student with experience
+                        in leadership, customer service, and teaching.
+                        Passionate about sports and the arts. Always seeking
+                        out opportunities to serve others, learn new skills, and
+                        contribute positively to other peoples lives.</p>
+                </section>
+
+                <section>
+                    <h2>Work Experience</h2>
+                    <ul>
+                        <li><strong>LIFEGUARD/LIFEGUARD SUPERVISOR — 2020-2024</strong><br>Was employed at Holladay Lions Recreation Center under Salt Lake Lake County Pools and Recreation. I learned basic life-saving skills, supervised and supported the lifeguards, and coordinated shifts.</li>
+                        <li><strong>DANCE INSTRUCTOR — 2021-2023</strong><br>Taught all styles of dance to children ages 6-16 at Thompson Lane Entertainment in Salt Lake City, Utah.</li>
+                        <li><strong>RELIGIOUS MISSIONARY — 2024-2026</strong><br>Served as a missionary for The Church of Jesus Christ of Latter-day Saints in the Philippines Angeles Mission.</li>
+                    </ul>
+                </section>
+            </aside>
+
+            <section class="main-section">
+                <h2>Education</h2>
+                <p><strong>SKYLINE SENIOR HIGH SCHOOL</strong><br>2019-2023</p>
+                <p>Received a seal of biliteracy in French and lettered and was a captain on two varsity sports teams.</p>
+                <p><strong>UNIVERSITY OF UTAH</strong><br>2023-2024</p>
+                <p><strong>BRIGHAM YOUNG UNIVERSITY</strong><br>2026-PRESENT</p>
+                <p>Double-majoring in Pre-Business and the French language.</p>
+                <div class="resume-links">
+                    <a class="blog-link" href="index.html">Visit my Blog!</a>
+                    <a class="blog-link" href="solitaire.html">See my Work!</a>
+                </div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

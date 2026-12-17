@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sabrina's Cinnamon Roll Favorites</title>
+    <link rel="stylesheet" href="scratch.css">
+</head>
+<body>
+    <nav class="topbar" aria-label="Page navigation">
+        <h1>Sabrina's Favorites</h1>
+        <a class="back-link" href="index.html">Back to Main Page</a>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-inner">
+            <h2>Cinnamon Roll Edition</h2>
+            <p>A warm guide to Utah's sweetest cinnamon rolls.</p>
+        </div>
+    </header>
+
+    <main class="layout" id="top">
+        <section class="section-card" id="favorites">
+            <h2>My Favorite Cinnamon Roll List</h2>
+            <ol>
+                <li>
+                    Favorite Utah cinnamon roll places
+                    <ul>
+                        <li><a href="https://doughladybakery.com/" target="_blank" rel="noopener noreferrer">Dough Lady</a> — Millcreek and Lehi; known for gooey rolls and flavors like brown butter chai and blueberry lemon.</li>
+                        <li><a href="https://www.sunshinebuns.com/pages/storefront" target="_blank" rel="noopener noreferrer">Sunshine Buns</a> — Orem; a cinnamon roll shop with original and rotating flavors.</li>
+                        <li><a href="https://mwsbf.com/small-business-feature-midway-bakery/" target="_blank" rel="noopener noreferrer">Midway Bakery</a> — Midway; try a classic cinnamon roll or a pecan roll.</li>
+                    </ul>
+                </li>
+            </ol>
+            <p><a href="#video">Jump to my cinnamon roll video</a></p>
+        </section>
+
+        <div class="two-column">
+            <section class="section-card">
+                <h2>A Sweet View</h2>
+                <img class="favorite-image"
+                     src="https://doughladybakery.com/cdn/shop/files/IMG_5901_1.jpg?v=1746562384&amp;width=2200"
+                     alt="A bakery cinnamon roll photo from Dough Lady"
+                     title="Dough Lady cinnamon roll photo">
+            </section>
+
+            <section class="section-card" id="video">
+                <h2>Cinnamon Roll Inspiration</h2>
+                <iframe class="video-frame"
+                        src="https://www.youtube-nocookie.com/embed/UsI5U9WBMyU"
+                        title="Cinnamon roll recipe video"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen>
+                </iframe>
+            </section>
+        </div>
+
+        <section class="section-card">
+            <h2>Explore a Live Tableau Visualization</h2>
+            <div class='tableauPlaceholder' id='viz1797542777243' style='position: relative'>
+                <noscript>
+                    <a href='#'><img alt='Sheet 1' src='https://public.tableau.com/static/images/22/224XKJHR3/1_rss.png' style='border: none' /></a>
+                </noscript>
+                <object class='tableauViz' style='display:none'>
+                    <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' />
+                    <param name='embed_code_version' value='3' />
+                    <param name='path' value='shared&#47;224XKJHR3' />
+                    <param name='toolbar' value='yes' />
+                    <param name='static_image' value='https://public.tableau.com/static/images/22/224XKJHR3/1.png' />
+                    <param name='animate_transition' value='yes' />
+                    <param name='display_static_image' value='yes' />
+                    <param name='display_spinner' value='yes' />
+                    <param name='display_overlay' value='yes' />
+                    <param name='display_count' value='yes' />
+                    <param name='language' value='en-US' />
+                </object>
+            </div>
+            <script type='text/javascript'>
+                var divElement = document.getElementById('viz1797542777243');
+                var vizElement = divElement.getElementsByTagName('object')[0];
+                vizElement.style.width = '100%';
+                vizElement.style.height = (divElement.offsetWidth * 0.75) + 'px';
+                var scriptElement = document.createElement('script');
+                scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+                vizElement.parentNode.insertBefore(scriptElement, vizElement);
+            </script>
+        </section>
+    </main>
+</body>
+</html>
